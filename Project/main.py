@@ -116,11 +116,11 @@ def draw_background(draw, stage_index):
             draw.line((x, 65, x + 5, 61, x + 10, 65, x + 15, 61, x + 20, 65),
                       fill=(245, 250, 255), width=2)
 
-def draw_player(draw, x):
+def draw_player(draw, x, lift=0):
     # 몸이랑 낚싯대가 같이 움직이도록 x 기준으로 그림
-    draw.ellipse((x - 10, 75, x + 10, 95), fill=(255, 210, 160))
-    draw.rectangle((x - 10, 95, x + 10, 125), fill=(50, 50, 180))
-    draw.line((x + 8, 100, x + 35, 65), fill=(90, 60, 30), width=2)
+    draw.ellipse((x - 10, 75 - lift, x + 10, 95 - lift), fill=(255, 210, 160))
+    draw.rectangle((x - 10, 95 - lift, x + 10, 125 - lift), fill=(50, 50, 180))
+    draw.line((x + 8, 100 - lift, x + 35, 65 - lift), fill=(90, 60, 30), width=2)
 
 
 def render(g):
@@ -172,13 +172,21 @@ def render(g):
 
     if state == "SEARCH":
         draw_background(draw, g["stage"])
-        draw_player(draw, g["x"])
+        # 위치에 맞춰 살짝 들썩이기. 멈추면 동작도 멈추게 하기
+        lift = round(2 * abs(math.sin(g["x"] / 8)))
+        draw_player(draw, g["x"], lift)
         x = g["shadow"]["x"]
-        draw.ellipse((x - 10, 153, x + 10, 163), fill=(15, 45, 65))
-        draw.polygon(((x + 7, 158), (x + 15, 152), (x + 15, 164)), fill=(15, 45, 65))
+        # 사라지기 전  0.8초 동안 배경에 섞어서 흐려지게 하기
+        shadow = screen.copy()
+        shadow_draw = ImageDraw.Draw(shadow)
+        shadow_draw.ellipse((x - 10, 153, x + 10, 163), fill=(15, 45, 65))
+        shadow_draw.polygon(((x + 7, 158), (x + 15, 152), (x + 15, 164)), fill=(15, 45, 65))
+        opacity = max(0, min(1, (SHADOW_SECONDS - g["shadow"]["age"]) / 0.8))
+        screen = Image.blend(screen, shadow, opacity)
+        draw = ImageDraw.Draw(screen)
         aim = g["x"] + 30
         color = "yellow" if can_cast(g) else "white"
-        draw.line((aim, 65, aim, 148), fill=color)
+        draw.line((aim, 65 - lift, aim, 148), fill=color)
         reach = cast_range(g)
         draw.line((max(0, aim - reach), 170, min(239, aim + reach), 170), fill=color)
         draw.line((aim, 166, aim, 174), fill=color)
