@@ -1,16 +1,3 @@
-# Repository for 2026 ESW - RPi
+# 2026 임베디드SW 프로젝트 리포지토리
 
-## setup RPi SPI Enable
-In RPi Terminal
-```
-sudo raspi-config
-Interface .. -> SPI -> Enable
-```
-
-## Requirement Library
-```
-sudo pip3 install adafruit-circuitpython-rgb-display
-
-sudo apt-get install fonts-dejavu
-```
-& extra you need
+## 픽셀 낚시
